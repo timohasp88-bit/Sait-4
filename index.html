@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUANTUM PERPETUUM MOBILE — Разработка ПО (C++/Python), ИИ-боты и 5D-голограммы</title>
+  <style>
+    :root {
+      --bg: #0B0B0D;
+      --surface: #141418;
+      --light: #F5F5F7;
+      --white: #FFFFFF;
+      --terracotta: #D94826;
+      --terracotta-glow: rgba(217, 72, 38, 0.35);
+      --text: #F8FAFC;
+      --text-dark: #111113;
+      --muted: #A1A1AA;
+      --muted-dark: #52525B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 18px; }
+
+    /* Плавающая белая шапка-пилюля */
+    .top-pill-wrap { position: sticky; top: 14px; z-index: 100; padding: 0 16px; pointer-events: none; }
+    .top-pill {
+      max-width: 1140px; margin: 0 auto;
+      background: var(--white); color: var(--text-dark);
+      border-radius: 999px; height: 64px; padding: 0 10px 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.55);
+      pointer-events: auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 0.95rem; letter-spacing: 0.02em; }
+    .desktop-nav { display: flex; gap: 22px; font-weight: 600; font-size: 0.88rem; color: #3F3F46; }
+    .desktop-nav a:hover { color: var(--terracotta); }
+    .burger-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: var(--text-dark); color: var(--white);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      cursor: pointer; transition: 0.2s;
+    }
+    .burger-btn span { width: 18px; height: 2px; background: #fff; border-radius: 2px; }
+    .burger-btn:hover { background: var(--terracotta); }
+
+    /* Выдвижное правое меню (Drawer) */
+    .drawer-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.72); backdrop-filter: blur(8px);
+      justify-content: flex-end;
+    }
+    .drawer {
+      width: min(350px, 86vw); height: 100%; background: var(--bg);
+      padding: 28px 24px; display: flex; flex-direction: column; justify-content: space-between;
+      border-left: 1px solid rgba(217, 72, 38, 0.35);
+    }
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .drawer-close { background: none; border: none; color: #fff; font-size: 1.6rem; cursor: pointer; }
+    .drawer-links { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; font-size: 1.12rem; font-weight: 700; }
+    .drawer-links a:hover { color: var(--terracotta); }
+    .drawer-bottom { font-size: 0.88rem; color: var(--muted); display: grid; gap: 8px; }
+    .social-circles { display: flex; gap: 10px; margin-top: 8px; }
+    .social-circle {
+      width: 42px; height: 42px; border-radius: 50%; background: var(--white); color: var(--text-dark);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; transition: 0.2s;
+    }
+    .social-circle:hover { background: var(--terracotta); color: #fff; }
+    /* Главный экран Hero */
+    .hero {
+      padding: 54px 0 56px;
+      display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: center; gap: 32px;
+    }
+    .kicker { color: var(--terracotta); font-size: 0.88rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.35rem); font-weight: 900;
+      text-transform: uppercase; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 18px;
+    }
+    h1 span { color: var(--terracotta); }
+    .hero-desc { color: var(--muted); font-size: 1.02rem; margin-bottom: 26px; max-width: 620px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-primary {
+      padding: 15px 28px; border-radius: 999px; font-weight: 800; font-size: 0.94rem;
+      background: var(--terracotta); color: #fff; border: none; cursor: pointer;
+      box-shadow: 0 10px 28px var(--terracotta-glow); transition: 0.2s; display: inline-block; text-align: center;
+    }
+    .btn-primary:hover { transform: translateY(-2px); background: #ea580c; }
+    .btn-secondary {
+      padding: 15px 24px; border-radius: 999px; font-weight: 700; font-size: 0.94rem;
+      border: 1px solid rgba(255,255,255,0.25); color: #fff; background: rgba(255,255,255,0.04);
+    }
+    .btn-secondary:hover { border-color: var(--terracotta); color: var(--terracotta); }
+
+    .atom-showcase {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle, rgba(217,72,38,0.16) 0%, transparent 70%);
+      padding: 20px;
+    }
+    .atom-spin { animation: spinSlow 28s linear infinite; transform-origin: center; }
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+
+    /* Блок «О разработчике» с местом под личное фото */
+    .founder-card {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
+      border-left: 4px solid var(--terracotta); border-radius: 24px;
+      padding: 28px; margin-bottom: 56px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 26px;
+    }
+    .founder-photo-wrap {
+      width: 112px; height: 112px; border-radius: 50%; flex-shrink: 0;
+      border: 3px solid var(--terracotta); overflow: hidden; background: #1F1F23;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .founder-photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Карточки продуктов с видео-слотами */
+    .sec-title { font-size: clamp(1.7rem, 3.8vw, 2.5rem); font-weight: 900; text-transform: uppercase; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 24px; margin-bottom: 64px; }
+    .card {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      transition: 0.25s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: var(--terracotta); }
+    .card-media {
+      position: relative; border-radius: 16px; overflow: hidden; background: #0B0B0D;
+      border: 1px solid rgba(255,255,255,0.08); aspect-ratio: 16 / 9;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px;
+    }
+    .card-media video { width: 100%; height: 100%; object-fit: cover; }
+    .tag {
+      display: inline-block; font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
+      letter-spacing: 0.05em; padding: 4px 10px; border-radius: 6px;
+      background: rgba(217, 72, 38, 0.16); color: var(--terracotta); width: fit-content; margin-bottom: 8px;
+    }
+    .card h3 { font-size: 1.28rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .pill {
+      padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      background: rgba(255,255,255,0.08); color: #fff; transition: 0.2s;
+    }
+    .pill:hover, .pill.hot { background: var(--terracotta); color: #fff; }
+
+    /* Светлая секция услуг и формы */
+    .light-wrap { background: var(--light); color: var(--text-dark); padding: 64px 0; border-radius: 32px 32px 0 0; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 24px 0 48px; }
+    .srv-box {
+      background: var(--white); border-radius: 20px; padding: 24px;
+      border-top: 3px solid var(--terracotta); box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+    .srv-box h4 { font-size: 1.08rem; font-weight: 800; text-transform: uppercase; margin-bottom: 8px; }
+    .srv-box p { font-size: 0.9rem; color: var(--muted-dark); }
+
+    .form-box { background: var(--white); border-radius: 24px; padding: 28px; max-width: 620px; box-shadow: 0 12px 32px rgba(0,0,0,0.06); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 700; font-size: 0.88rem; margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid #D4D4D8;
+      background: #FAFAFA; font-size: 0.95rem; font-family: inherit;
+    }
+    .consent { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 18px; font-size: 0.84rem; }
+    .consent input { width: 18px; height: 18px; accent-color: var(--terracotta); margin-top: 2px; }
+    .consent a { color: var(--terracotta); text-decoration: underline; font-weight: 600; }
+
+    footer { background: var(--bg); color: var(--white); padding: 48px 0 92px; text-align: center; }
+    .cookie-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+      background: var(--white); color: var(--text-dark); padding: 16px 20px;
+      box-shadow: 0 -8px 30px rgba(0,0,0,0.4); display: none;
+    }
+    .cookie-inner { max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .c-btn { padding: 10px 20px; border-radius: 10px; font-weight: 700; cursor: pointer; border: none; }
+    @media (max-width: 780px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .hero-actions { justify-content: center; }
+      .desktop-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-pill-wrap">
+  <div class="top-pill">
+    <a href="#" class="brand">
+      <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#111113" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <ellipse cx="50" cy="50" rx="40" ry="16" transform="rotate(-32 50 50)" stroke="#D94826" stroke-width="3.5"/>
+        <ellipse cx="50" cy="50" rx="40" ry="16" transform="rotate(32 50 50)" stroke="#111113" stroke-width="3.5"/>
+        <path d="M36 50C36 44 43 44 50 50C57 56 64 56 64 50C64 44 57 44 50 50C43 56 36 56 36 50Z" stroke="#111113" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="4.5" fill="#D94826"/>
+      </svg>
+      <span>QUANTUM PERPETUUM MOBILE</span>
+    </a>
+    <nav class="desktop-nav">
+      <a href="#founder">О разработчике</a>
+      <a href="#products">Продукты</a>
+      <a href="#services">Услуги</a>
+      <a href="#order">Заказать</a>
+      <a href="oferta.html">Оферта</a>
+      <a href="privacy.html">152-ФЗ</a>
+    </nav>
+    <button class="burger-btn" onclick="toggleDrawer(true)" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</div>
+
+<!-- Боковое меню со всеми контактами -->
+<div id="drawerOverlay" class="drawer-overlay" onclick="if(event.target===this)toggleDrawer(false)">
+  <div class="drawer">
+    <div>
+      <div class="drawer-top">
+        <strong>QUANTUM PM</strong>
+        <button class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+      </div>
+      <div class="drawer-links">
+        <a href="#founder" onclick="toggleDrawer(false)">О разработчике</a>
+        <a href="#products" onclick="toggleDrawer(false)">Платформы и боты</a>
+        <a href="#services" onclick="toggleDrawer(false)">Софт Windows / Astra Linux</a>
+        <a href="#order" onclick="toggleDrawer(false)">Оставить заявку</a>
+        <a href="oferta.html" onclick="toggleDrawer(false)">Публичная оферта (54-ФЗ)</a>
+        <a href="privacy.html" onclick="toggleDrawer(false)">Политика ПДн (152-ФЗ)</a>
+      </div>
+    </div>
+    <div class="drawer-bottom">
+      <div>📞 +7 (961) 245-46-84</div>
+      <div>📧 timohasp88@mail.ru</div>
+      <div>💬 Личка: @Krylov_Dmitriy_it_studio</div>
+      <div class="social-circles">
+        <a href="https://t.me" target="_blank" class="social-circle" title="Telegram">TG</a>
+        <a href="https://max.ru" target="_blank" class="social-circle" title="MAX">MAX</a>
+        <a href="https://vk.com" target="_blank" class="social-circle" title="ВКонтакте">VK</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div>
+      <div class="kicker">IT-студия Дмитрия Крылова • г. Кинешма</div>
+      <h1>Умные системы для бизнеса, <span>5D-голограммы</span> и нативный софт</h1>
+      <p class="hero-desc">
+        Проектируем и запускаем программные комплексы с нуля на <strong>C++ и Python</strong>: от высоконагруженных аудио-процессоров под Windows / Astra Linux до ИИ-ботов в Telegram, MAX и ВКонтакте.
+      </p>
+      <div class="hero-actions">
+        <a href="https://t.me" target="_blank" class="btn-primary">🎁 Создать 5D-открытку</a>
+        <a href="#products" class="btn-secondary">Все продукты студии</a>
+      </div>
+    </div>
+
+    <div class="atom-showcase">
+      <svg width="230" height="230" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="46" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <g class="atom-spin">
+          <ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(-32 50 50)" stroke="#D94826" stroke-width="2.8"/>
+          <ellipse cx="50" cy="50" rx="40" ry="15" transform="rotate(32 50 50)" stroke="#FFFFFF" stroke-width="2.5"/>
+          <circle cx="16" cy="30" r="3.2" fill="#D94826"/>
+          <circle cx="84" cy="70" r="3.2" fill="#D94826"/>
+        </g>
+        <path d="M35 50C35 43.5 42.5 43.5 50 50C57.5 56.5 65 56.5 65 50C65 43.5 57.5 43.5 50 50C42.5 56.5 35 56.5 35 50Z" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="4" fill="#D94826"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Блок «О разработчике» с местом под твоё фото assets/photo.jpg -->
+  <section id="founder" class="founder-card">
+    <div class="founder-photo-wrap">
+      <!-- Загрузите ваше фото в папку assets/photo.jpg и раскомментируйте строку ниже -->
+      <!-- <img src="assets/photo.jpg" alt="Дмитрий Крылов"> -->
+      <strong style="font-size:1.35rem; color:#fff;">ДК</strong>
+      <span style="font-size:0.65rem; color:var(--muted);">assets/photo.jpg</span>
+    </div>
+    <div style="flex:1; min-width:260px;">
+      <div class="kicker">О разработчике • Основатель студии</div>
+      <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:6px;">Дмитрий Крылов — инженер-программист</h2>
+      <p style="color:var(--muted); font-size:0.95rem;">
+        «Проектирую и запускаю умные программные системы лично — от быстрых алгоритмов на C++ (Windows / Astra Linux) и 5D-голограмм до ИИ-ботов, которые экономят время, убирают рутину и приносят деньги. Работаю официально по всей России по договору и 54-ФЗ».
+      </p>
+    </div>
+  </section>
+  <section id="products">
+    <div class="kicker">Готовые решения</div>
+    <h2 class="sec-title">Платформы и чат-боты</h2>
+
+    <div class="grid">
+      <!-- 1. Открытки + 5D -->
+      <article class="card">
+        <div>
+          <div class="card-media">
+            <!-- <video src="videos/cards.mp4" controls muted playsinline></video> -->
+            <div style="font-size:2rem; margin-bottom:6px;">🔮✨</div>
+            <strong>QUANTUM CARDS + 5D HOLOSTUDIO</strong>
+            <span style="font-size:0.78rem; color:var(--muted);">Слот видео: videos/cards.mp4</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="tag">Вирусный проект • от 0 ₽</span>
+            <h3>Живые 5D-открытки</h3>
+            <p>Бесплатные шаблоны (Новый год, Рождество, Пасха), Конструктор (49 ₽), 5D-Голограмма PRO (119 ₽), Свадебная VIP (899 ₽) и B2B для магазинов.</p>
+          </div>
+        </div>
+        <div class="pills">
+          <a href="https://t.me" target="_blank" class="pill hot">Telegram-бот ↗</a>
+          <a href="/create" target="_blank" class="pill">Сайт</a>
+          <a href="https://max.ru" target="_blank" class="pill">MAX</a>
+          <a href="https://vk.com" target="_blank" class="pill">ВК</a>
+        </div>
+      </article>
+
+      <!-- 2. Пожарный контроль -->
+      <article class="card">
+        <div>
+          <div class="card-media">
+            <!-- <video src="videos/fire.mp4" controls muted playsinline></video> -->
+            <div style="font-size:2rem; margin-bottom:6px;">🔥🧯</div>
+            <strong>ПОЖАРНЫЙ КОНТРОЛЬ PRO v4.0</strong>
+            <span style="font-size:0.78rem; color:var(--muted);">Слот видео: videos/fire.mp4</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="tag">B2B • от 1 990 ₽/мес</span>
+            <h3>Пожарный контроль PRO</h3>
+            <p>Цифровой журнал ПБ для предприятий, школ и ТЦ: БПФ-фильтр фото, защита от пересъёмки экрана, контроль сроков и Excel для МЧС.</p>
+          </div>
+        </div>
+        <div class="pills">
+          <a href="#order" class="pill hot">Демо 7 дней (по ИНН)</a>
+          <a href="https://max.ru" target="_blank" class="pill">MAX</a>
+          <a href="https://vk.com" target="_blank" class="pill">ВК</a>
+        </div>
+      </article>
+
+      <!-- 3. ДомКонтроль ТСЖ -->
+      <article class="card">
+        <div>
+          <div class="card-media">
+            <!-- <video src="videos/zkh.mp4" controls muted playsinline></video> -->
+            <div style="font-size:2rem; margin-bottom:6px;">🏢🛠</div>
+            <strong>ДОМКОНТРОЛЬ PRO (ТСЖ / УК)</strong>
+            <span style="font-size:0.78rem; color:var(--muted);">Слот видео: videos/zkh.mp4</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="tag">ЖКХ • от 2 990 ₽/мес</span>
+            <h3>ДомКонтроль PRO</h3>
+            <p>Одна QR-наклейка в подъезде: фото-контроль уборки снега/кровли для ГЖИ, ИИ-диспетчер заявок и сбор счётчиков для бухгалтера.</p>
+          </div>
+        </div>
+        <div class="pills">
+          <a href="#order" class="pill hot">Демо 7 дней (по ИНН)</a>
+          <a href="https://max.ru" target="_blank" class="pill">MAX</a>
+          <a href="https://vk.com" target="_blank" class="pill">ВК</a>
+        </div>
+      </article>
+
+      <!-- 4. Нативный софт: ПАК Крылова + Astra Linux -->
+      <article class="card">
+        <div>
+          <div class="card-media">
+            <!-- <video src="videos/tuner.mp4" controls muted playsinline></video> -->
+            <div style="font-size:2rem; margin-bottom:6px;">🎛💻</div>
+            <strong>НАТИВНОЕ ПО • WINDOWS / ASTRA LINUX</strong>
+            <span style="font-size:0.78rem; color:var(--muted);">Слот видео: videos/tuner.mp4</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="tag">C++ • 44-ФЗ / 223-ФЗ</span>
+            <h3>Софт с нуля и Тюнер для театров</h3>
+            <p>Разработка системных программ под Windows и Astra Linux, включая сценический 16-канальный аудио-тюнер «ПАК Крылова ГОСТ-2026» (замена Waves/Antares).</p>
+          </div>
+        </div>
+        <div class="pills">
+          <a href="#order" class="pill hot">Запросить дистрибутив</a>
+          <a href="#order" class="pill">Заказать разработку</a>
+        </div>
+      </article>
+
+      <!-- 5. Аудиогид Кинешемской епархии -->
+      <article class="card">
+        <div>
+          <div class="card-media">
+            <!-- <video src="videos/eparchy.mp4" controls muted playsinline></video> -->
+            <div style="font-size:2rem; margin-bottom:6px;">⛪🎧</div>
+            <strong>АУДИОГИД КИНЕШЕМСКОЙ ЕПАРХИИ</strong>
+            <span style="font-size:0.78rem; color:var(--muted);">Слот видео: videos/eparchy.mp4</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="tag">Культура • г. Кинешма</span>
+            <h3>Путеводитель по 8 храмам</h3>
+            <p>Озвученные экскурсии по истории и святыням Кинешемской епархии, умная маршрутизация между храмами и запуск по QR-кодам.</p>
+          </div>
+        </div>
+        <div class="pills">
+          <a href="#order" class="pill hot">Открыть гид</a>
+          <a href="https://max.ru" target="_blank" class="pill">MAX</a>
+          <a href="https://vk.com" target="_blank" class="pill">ВК</a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+<section id="services" class="light-wrap">
+  <div class="container">
+    <div class="kicker">Компетенции студии</div>
+    <h2 class="sec-title" style="color:var(--text-dark);">Разработка программных систем с нуля</h2>
+
+    <div class="services-grid">
+      <div class="srv-box">
+        <h4>🤖 ИИ-агенты и голосовые роботы</h4>
+        <p>Умные ассистенты для звонков, Telegram, российского мессенджера MAX, ВКонтакте, служб доставки, кафе и управляющих компаний.</p>
+      </div>
+      <div class="srv-box">
+        <h4>⚙️ Системный софт на C++ и Python</h4>
+        <p>Нативные программы с нуля под <strong>Windows и Astra Linux</strong> (импортозамещение), быстрые DSP-алгоритмы, парсинг и асинхронные серверы.</p>
+      </div>
+      <div class="srv-box">
+        <h4>🔗 Тотальная интеграция 1С и CRM</h4>
+        <p>Бесшовная связка 1С (УТ, БП, ERP), Битрикс24, amoCRM, Excel-отчётности, онлайн-касс ЮKassa (54-ФЗ) и IP-телефонии.</p>
+      </div>
+      <div class="srv-box">
+        <h4>🌐 Веб-платформы и Mini Apps</h4>
+        <p>Сайты, личные кабинеты, системы онлайн-заказа и интерактивные веб-приложения внутри Telegram, MAX и ВКонтакте под ключ.</p>
+      </div>
+      <div class="srv-box">
+        <h4>🛡️ Аудит, защита и 24/7</h4>
+        <p>Ускорение баз данных, устранение уязвимостей, установка сертификатов Минцифры РФ и круглосуточный мониторинг серверов.</p>
+      </div>
+      <div class="srv-box">
+        <h4>🤝 Партнёрская сеть (20%)</h4>
+        <p>Пожизненные комиссионные 20% агентам и интеграторам с каждой оплаты и продления приведённых клиентов по всем нашим сервисам.</p>
+      </div>
+    </div>
+
+    <div id="order">
+      <div class="kicker">Связаться со студией</div>
+      <h2 class="sec-title" style="color:var(--text-dark);">Обсудить задачу или получить демо</h2>
+      <form class="form-box" onsubmit="sendLead(event)">
+        <div class="field">
+          <label>Ваше имя</label>
+          <input type="text" id="lName" placeholder="Иван" required />
+        </div>
+        <div class="field">
+          <label>Телефон или ник в Telegram / MAX</label>
+          <input type="text" id="lContact" placeholder="+7 900 000 00 00" required />
+        </div>
+        <div class="field">
+          <label>Направление</label>
+          <select id="lTopic">
+            <option>Разработка софта с нуля (Windows / Astra Linux / C++ / Python)</option>
+            <option>Тюнер для театров ГОСТ-2026 (Лицензия / Демо)</option>
+            <option>Пожарный контроль PRO (Демо 7 дней по ИНН)</option>
+            <option>ДомКонтроль PRO для ТСЖ / УК (Демо 7 дней)</option>
+            <option>5D-Открытки для бизнеса (B2B / Лицензия 100 000 ₽)</option>
+            <option>Чат-бот или Mini App (Telegram / MAX / ВК)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Описание задачи или ИНН организации</label>
+          <textarea id="lMsg" rows="3" placeholder="Напишите пару слов о проекте..."></textarea>
+        </div>
+        <label class="consent">
+          <input type="checkbox" required />
+          <span>Я согласен на обработку персональных данных согласно <a href="privacy.html" target="_blank">Политике конфиденциальности (152-ФЗ)</a> и принимаю <a href="oferta.html" target="_blank">Публичную оферту</a></span>
+        </label>
+        <button type="submit" class="btn-primary" style="width:100%;">Отправить заявку в Telegram</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div style="font-size:1.35rem; font-weight:900; letter-spacing:0.03em; margin-bottom:10px;">QUANTUM PERPETUUM MOBILE</div>
+    <p style="color:var(--muted);">ИП Крылов Дмитрий • г. Кинешма • Работаем по всей РФ</p>
+    <p style="margin-top:10px;">
+      <a href="oferta.html" style="color:var(--terracotta); text-decoration:underline;">Публичная оферта (54-ФЗ)</a> &nbsp;•&nbsp;
+      <a href="privacy.html" style="color:var(--terracotta); text-decoration:underline;">Политика конфиденциальности (152-ФЗ)</a>
+    </p>
+    <div style="margin-top:14px; font-weight:700;">📞 +7 (961) 245-46-84 &nbsp;|&nbsp; 📧 timohasp88@mail.ru &nbsp;|&nbsp; 💬 @Krylov_Dmitriy_it_studio</div>
+  </div>
+</footer>
+
+<div id="cookieBar" class="cookie-bar">
+  <div class="cookie-inner">
+    <p style="font-size:0.86rem; max-width:580px;">Мы используем файлы cookie для корректной работы сайта и сохранения ваших настроек.</p>
+    <div style="display:flex; gap:10px;">
+      <button class="c-btn" style="background:#111113; color:#fff;" onclick="setCookie('yes')">Принять</button>
+      <button class="c-btn" style="background:#E4E4E7; color:#111113;" onclick="setCookie('no')">Отклонить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleDrawer(open) { document.getElementById('drawerOverlay').style.display = open ? 'flex' : 'none'; }
+  function setCookie(v) { localStorage.setItem('qpm_ck', v); document.getElementById('cookieBar').style.display = 'none'; }
+  if (!localStorage.getItem('qpm_ck')) document.getElementById('cookieBar').style.display = 'block';
+  function sendLead(e) {
+    e.preventDefault();
+    const txt = encodeURIComponent(
+      `Заявка с сайта QUANTUM PM:\nИмя: ${document.getElementById('lName').value}\nКонтакт: ${document.getElementById('lContact').value}\nТема: ${document.getElementById('lTopic').value}\nДетали: ${document.getElementById('lMsg').value}`
+    );
+    window.open(`https://t.me{txt}`, '_blank');
+  }
+</script>
+</body>
+</html>
